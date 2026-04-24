@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CDCORAS – Construction Delay & Cost Overrun Risk Assessment System</title>
+  <style>
+    /* ── AUTH SCREEN ── */
+    #auth-screen {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; min-height: 100vh;
+      font-family: 'Segoe UI', sans-serif;
+    }
+    .auth-left {
+      width: 45%; background: linear-gradient(160deg, #0f2744 0%, #1a3c5e 50%, #1e5c9e 100%);
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      padding: 48px 40px; color: #fff; position: relative; overflow: hidden;
+    }
+    .auth-left::before {
+      content: ''; position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+    }
+    .auth-left-content { position: relative; z-index: 1; text-align: center; max-width: 340px; }
+    .auth-logo { font-size: 3.5rem; margin-bottom: 14px; }
+    .auth-brand { font-size: 1.7rem; font-weight: 800; letter-spacing: 1px; margin-bottom: 6px; }
+    .auth-brand-sub { font-size: .8rem; color: rgba(255,255,255,.6); letter-spacing: .5px; margin-bottom: 32px; line-height: 1.5; }
+    .auth-features { text-align: left; }
+    .auth-feature-item { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+    .auth-feature-icon { width: 36px; height: 36px; border-radius: 8px; background: rgba(255,255,255,.12); display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+    .auth-feature-text strong { display: block; font-size: .88rem; font-weight: 700; }
+    .auth-feature-text span { font-size: .77rem; color: rgba(255,255,255,.55); }
+    .auth-left-footer { margin-top: 40px; font-size: .72rem; color: rgba(255,255,255,.35); }
+
+    .auth-right {
+      flex: 1; background: #f8fafc; display: flex; align-items: center; justify-content: center; padding: 40px 32px;
+    }
+    .auth-box { width: 100%; max-width: 420px; }
+    .auth-panel { display: none; }
+    .auth-panel.active { display: block; }
+    .auth-box h2 { font-size: 1.4rem; font-weight: 800; color: #0f2744; margin-bottom: 4px; }
+    .auth-box .auth-subtitle { font-size: .85rem; color: #64748b; margin-bottom: 28px; }
+    .auth-form-group { margin-bottom: 18px; }
+    .auth-form-group label { display: block; font-size: .82rem; font-weight: 700; color: #334155; margin-bottom: 6px; }
+    .auth-input-wrap { position: relative; }
+    .auth-input-wrap .input-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); font-size: .95rem; pointer-events: none; }
+    .auth-input-wrap input, .auth-input-wrap select {
+      width: 100%; padding: 11px 13px 11px 38px; border: 1.5px solid #e2e8f0;
+      border-radius: 9px; font-size: .88rem; color: #1e293b; background: #fff;
+      outline: none; transition: border .2s, box-shadow .2s;
+    }
+    .auth-input-wrap input:focus, .auth-input-wrap select:focus {
+      border-color: #2563a8; box-shadow: 0 0 0 3px rgba(37,99,168,.1);
+    }
+    .auth-input-wrap .toggle-pw {
+      position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+      cursor: pointer; font-size: .9rem; color: #94a3b8; padding: 4px;
+    }
+    .auth-btn {
+      width: 100%; padding: 12px; border-radius: 9px; font-size: .95rem; font-weight: 700;
+      cursor: pointer; border: none; transition: all .2s; margin-top: 4px;
+    }
+    .auth-btn-primary { background: #1a3c5e; color: #fff; }
+    .auth-btn-primary:hover { background: #2563a8; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(26,60,94,.25); }
+    .auth-btn-outline { background: transparent; border: 1.5px solid #e2e8f0; color: #334155; margin-top: 10px; }
+    .auth-btn-outline:hover { background: #f1f5f9; }
+    .auth-divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: #94a3b8; font-size: .78rem; }
+    .auth-divider::before, .auth-divider::after { content:''; flex:1; height:1px; background:#e2e8f0; }
+    .auth-link { color: #2563a8; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .auth-link:hover { text-decoration: underline; }
+    .auth-error { background: #fef2f2; border: 1.5px solid #fca5a5; border-radius: 8px; padding: 10px 14px; font-size: .82rem; color: #dc2626; margin-bottom: 14px; display: none; }
+    .auth-success { background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 8px; padding: 10px 14px; font-size: .82rem; color: #16a34a; margin-bottom: 14px; display: none; }
+    .role-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+    .role-chip {
+      padding: 6px 14px; border-radius: 99px; font-size: .78rem; font-weight: 600;
+      cursor: pointer; border: 1.5px solid #e2e8f0; background: #fff; color: #64748b; transition: all .2s;
+    }
+    .role-chip.selected { background: #1a3c5e; color: #fff; border-color: #1a3c5e; }
+    .demo-accounts { background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 9px; padding: 14px 16px; margin-bottom: 20px; }
+    .demo-accounts p { font-size: .76rem; font-weight: 700; color: #1d4ed8; margin-bottom: 8px; }
+    .demo-row { display: flex; align-items: center; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #dbeafe; font-size: .78rem; }
+    .demo-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .demo-role { font-weight: 700; color: #1e3a5f; }
+    .demo-creds { color: #64748b; font-family: monospace; font-size: .75rem; }
+    .demo-use { color: #2563a8; cursor: pointer; font-weight: 600; font-size: .75rem; }
+    .demo-use:hover { text-decoration: underline; }
+    .forgot-back { display: flex; align-items: center; gap: 6px; font-size: .82rem; color: #64748b; cursor: pointer; margin-bottom: 22px; }
+    .forgot-back:hover { color: #1a3c5e; }
+    .otp-inputs { display: flex; gap: 10px; margin-bottom: 18px; }
+    .otp-inputs input { width: 46px; height: 52px; text-align: center; font-size: 1.3rem; font-weight: 700; border: 1.5px solid #e2e8f0; border-radius: 9px; padding: 0; }
+    .otp-inputs input:focus { border-color: #2563a8; box-shadow: 0 0 0 3px rgba(37,99,168,.1); }
+    .strength-bar { height: 4px; border-radius: 99px; background: #e2e8f0; margin-top: 6px; overflow: hidden; }
+    .strength-fill { height: 100%; border-radius: 99px; transition: width .3s, background .3s; width: 0; }
+    .strength-label { font-size: .72rem; margin-top: 4px; }
+    @media (max-width: 700px) {
+      .auth-left { display: none; }
+      .auth-right { padding: 28px 20px; }
+    }
+
+    :root {
+      --primary: #1a3c5e;
+      --primary-light: #2563a8;
+      --accent: #f59e0b;
+      --danger: #dc2626;
+      --warning: #f97316;
+      --success: #16a34a;
+      --bg: #f0f4f8;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --sidebar-w: 260px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+    #app-shell { display: none; width: 100%; }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: var(--sidebar-w); background: var(--primary); color: #fff;
+      display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh;
+      z-index: 100; transition: transform .3s;
+    }
+    .sidebar-logo {
+      padding: 22px 20px 18px; border-bottom: 1px solid rgba(255,255,255,.12);
+    }
+    .sidebar-logo h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: .5px; }
+    .sidebar-logo span { font-size: .72rem; color: rgba(255,255,255,.55); display: block; margin-top: 3px; }
+    .nav-section { padding: 14px 16px 4px; font-size: .68rem; font-weight: 700; letter-spacing: 1.2px; color: rgba(255,255,255,.4); text-transform: uppercase; }
+    .nav-item {
+      display: flex; align-items: center; gap: 11px; padding: 10px 20px;
+      cursor: pointer; border-left: 3px solid transparent; transition: all .2s;
+      font-size: .88rem; color: rgba(255,255,255,.75);
+    }
+    .nav-item:hover { background: rgba(255,255,255,.08); color: #fff; }
+    .nav-item.active { background: rgba(255,255,255,.12); color: #fff; border-left-color: var(--accent); font-weight: 600; }
+    .nav-item .icon { font-size: 1rem; width: 20px; text-align: center; }
+    .sidebar-footer { margin-top: auto; padding: 16px 20px; border-top: 1px solid rgba(255,255,255,.1); font-size: .75rem; color: rgba(255,255,255,.45); }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      position: fixed; top: 0; left: var(--sidebar-w); right: 0; height: 60px;
+      background: #fff; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 28px; z-index: 90; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+    }
+    .topbar-title { font-size: 1rem; font-weight: 600; color: var(--primary); }
+    .topbar-right { display: flex; align-items: center; gap: 14px; }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .85rem; }
+    .badge-notif { background: var(--danger); color: #fff; border-radius: 99px; font-size: .7rem; padding: 2px 7px; font-weight: 700; }
+
+    /* ── MAIN ── */
+    .main { margin-left: var(--sidebar-w); margin-top: 60px; padding: 28px; flex: 1; }
+
+    /* PAGE SECTIONS */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ── CARDS ── */
+    .card { background: var(--card); border-radius: 12px; border: 1px solid var(--border); padding: 22px 24px; box-shadow: 0 1px 4px rgba(0,0,0,.04); }
+    .card-title { font-size: .8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .7px; margin-bottom: 8px; }
+    .card-value { font-size: 2rem; font-weight: 700; color: var(--primary); }
+    .card-sub { font-size: .8rem; color: var(--muted); margin-top: 4px; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2,1fr); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; }
+
+    /* RISK BADGES */
+    .risk-high { color: var(--danger); font-weight: 700; }
+    .risk-mod  { color: var(--warning); font-weight: 700; }
+    .risk-low  { color: var(--success); font-weight: 700; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: .73rem; font-weight: 600; }
+    .badge-high { background: #fee2e2; color: var(--danger); }
+    .badge-mod  { background: #ffedd5; color: var(--warning); }
+    .badge-low  { background: #dcfce7; color: var(--success); }
+    .badge-info { background: #dbeafe; color: #1d4ed8; }
+    .badge-neutral { background: #f1f5f9; color: var(--muted); }
+
+    /* PROGRESS */
+    .prog-wrap { background: #e2e8f0; border-radius: 99px; height: 8px; overflow: hidden; margin-top: 8px; }
+    .prog-bar { height: 100%; border-radius: 99px; transition: width .6s; }
+
+    /* FORMS */
+    .form-group { margin-bottom: 16px; }
+    label { display: block; font-size: .83rem; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+    input, select, textarea {
+      width: 100%; padding: 9px 13px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: .88rem; color: var(--text); background: #fff; transition: border .2s;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(37,99,168,.1); }
+    .btn {
+      padding: 10px 22px; border-radius: 8px; font-size: .88rem; font-weight: 600;
+      cursor: pointer; border: none; transition: all .2s; display: inline-flex; align-items: center; gap: 7px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-light); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: #d97706; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--bg); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+
+    /* ALERTS */
+    .alert { border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; display: flex; gap: 12px; align-items: flex-start; }
+    .alert-danger { background: #fef2f2; border: 1px solid #fca5a5; }
+    .alert-warning { background: #fffbeb; border: 1px solid #fcd34d; }
+    .alert-success { background: #f0fdf4; border: 1px solid #86efac; }
+    .alert-info { background: #eff6ff; border: 1px solid #93c5fd; }
+    .alert-icon { font-size: 1.2rem; margin-top: 1px; }
+    .alert-title { font-weight: 700; font-size: .88rem; margin-bottom: 4px; }
+    .alert-body { font-size: .82rem; color: var(--muted); line-height: 1.5; }
+
+    /* TABLE */
+    table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+    th { background: #f8fafc; color: var(--muted); font-weight: 600; font-size: .75rem; text-transform: uppercase; letter-spacing: .5px; padding: 11px 14px; border-bottom: 1px solid var(--border); text-align: left; }
+    td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+
+    /* CHART BARS (pure CSS) */
+    .chart-bar-wrap { display: flex; align-items: flex-end; gap: 10px; height: 150px; padding: 10px 0 0; }
+    .chart-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .chart-bar { width: 100%; border-radius: 6px 6px 0 0; transition: height .5s; }
+    .chart-bar-label { font-size: .7rem; color: var(--muted); text-align: center; margin-top: 4px; }
+    .chart-bar-val { font-size: .7rem; font-weight: 700; }
+
+    /* RISK METER */
+    .risk-meter { text-align: center; padding: 10px 0; }
+    .risk-circle { width: 120px; height: 120px; border-radius: 50%; margin: 0 auto 12px;
+      display: flex; align-items: center; justify-content: center; flex-direction: column; border: 8px solid; }
+    .risk-circle-high { border-color: var(--danger); background: #fef2f2; }
+    .risk-circle-mod  { border-color: var(--warning); background: #fffbeb; }
+    .risk-circle-low  { border-color: var(--success); background: #f0fdf4; }
+    .risk-circle-pct  { font-size: 1.6rem; font-weight: 800; }
+    .risk-circle-lbl  { font-size: .65rem; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+
+    /* SECTION HEADER */
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .section-header h2 { font-size: 1.15rem; font-weight: 700; color: var(--primary); }
+
+    /* STEP indicator */
+    .steps { display: flex; gap: 0; margin-bottom: 28px; }
+    .step { flex: 1; text-align: center; padding: 12px 6px; font-size: .8rem; font-weight: 600;
+      background: #f1f5f9; color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer; }
+    .step.done { color: var(--success); border-color: var(--success); }
+    .step.active { color: var(--primary); border-color: var(--primary); background: #e8f0fb; }
+
+    /* RECOMMENDATION CARD */
+    .rec-card { border-radius: 10px; padding: 16px 18px; margin-bottom: 12px; border-left: 5px solid; }
+    .rec-high { background: #fef2f2; border-color: var(--danger); }
+    .rec-mod  { background: #fffbeb; border-color: var(--warning); }
+    .rec-low  { background: #f0fdf4; border-color: var(--success); }
+    .rec-title { font-weight: 700; font-size: .9rem; margin-bottom: 5px; }
+    .rec-body  { font-size: .82rem; color: var(--muted); line-height: 1.6; }
+
+    /* TABS */
+    .tabs { display: flex; gap: 2px; border-bottom: 2px solid var(--border); margin-bottom: 20px; }
+    .tab { padding: 9px 18px; font-size: .85rem; font-weight: 600; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -2px; }
+    .tab.active { color: var(--primary); border-color: var(--primary); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* MISC */
+    .page-subtitle { font-size: .88rem; color: var(--muted); margin-bottom: 24px; }
+    .sep { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+    .flex { display: flex; align-items: center; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; }
+    .gap-8 { gap: 8px; }
+    .gap-12 { gap: 12px; }
+    .mt-12 { margin-top: 12px; }
+    .mt-20 { margin-top: 20px; }
+    .mb-20 { margin-bottom: 20px; }
+    .text-sm { font-size: .82rem; }
+    .text-muted { color: var(--muted); }
+    .fw-bold { font-weight: 700; }
+    .w-full { width: 100%; }
+
+    /* RESULT PANEL */
+    #result-panel { display: none; margin-top: 24px; }
+
+    /* SUPPLIER TABLE highlight */
+    .price-down { color: var(--success); font-weight: 700; }
+    .price-up   { color: var(--danger); font-weight: 700; }
+
+    /* TOAST */
+    #toast { position: fixed; bottom: 28px; right: 28px; background: var(--primary); color: #fff;
+      padding: 13px 22px; border-radius: 10px; font-size: .87rem; font-weight: 600;
+      box-shadow: 0 6px 24px rgba(0,0,0,.18); display: none; z-index: 999; animation: slideup .3s; }
+    @keyframes slideup { from { transform: translateY(20px); opacity:0; } to { transform: translateY(0); opacity:1; } }
+
+    @media (max-width: 900px) {
+      .grid-4 { grid-template-columns: repeat(2,1fr); }
+      .grid-3 { grid-template-columns: repeat(2,1fr); }
+    }
+    @media (max-width: 600px) {
+      .sidebar { transform: translateX(-100%); }
+      .main { margin-left: 0; }
+      .topbar { left: 0; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════ AUTH SCREEN ══════════ -->
+<div id="auth-screen">
+  <!-- LEFT PANEL -->
+  <div class="auth-left">
+    <div class="auth-left-content">
+      <div class="auth-logo">🏗️</div>
+      <div class="auth-brand">CDCORAS</div>
+      <div class="auth-brand-sub">Construction Delay &amp; Cost Overrun<br/>Risk Assessment System<br/><strong style="color:rgba(255,255,255,.75)">Laguna Province, Region IV-A</strong></div>
+      <div class="auth-features">
+        <div class="auth-feature-item">
+          <div class="auth-feature-icon">🔍</div>
+          <div class="auth-feature-text"><strong>AI-Powered Risk Detection</strong><span>Automatically compute delay &amp; cost overrun risk scores from project data</span></div>
+        </div>
+        <div class="auth-feature-item">
+          <div class="auth-feature-icon">💡</div>
+          <div class="auth-feature-text"><strong>Smart Recommendations</strong><span>Rule-based expert system generates actionable interventions in real time</span></div>
+        </div>
+        <div class="auth-feature-item">
+          <div class="auth-feature-icon">🏪</div>
+          <div class="auth-feature-text"><strong>Supplier Price Directory</strong><span>Compare alternative suppliers and current material prices across Laguna</span></div>
+        </div>
+        <div class="auth-feature-item">
+          <div class="auth-feature-icon">📊</div>
+          <div class="auth-feature-text"><strong>Analytics &amp; Reports</strong><span>Track project trends, risk distributions, and performance indicators</span></div>
+        </div>
+      </div>
+      <div class="auth-left-footer">© 2025 CDCORAS v1.0 &nbsp;·&nbsp; For Research Use Only</div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="auth-right">
+    <div class="auth-box">
+
+      <!-- LOGIN PANEL -->
+      <div id="panel-login" class="auth-panel active">
+        <h2>Welcome back 👋</h2>
+        <p class="auth-subtitle">Sign in to your CDCORAS account to continue.</p>
+
+        <!-- Demo accounts hint -->
+        <div class="demo-accounts">
+          <p>🔑 Demo Accounts — click to auto-fill</p>
+          <div class="demo-row">
+            <span class="demo-role">Admin</span>
+            <span class="demo-creds">admin@cdcoras.ph / Admin@123</span>
+            <span class="demo-use" onclick="fillDemo('admin@cdcoras.ph','Admin@123','Admin')">Use →</span>
+          </div>
+          <div class="demo-row">
+            <span class="demo-role">Project Manager</span>
+            <span class="demo-creds">pm@cdcoras.ph / PM@123</span>
+            <span class="demo-use" onclick="fillDemo('pm@cdcoras.ph','PM@123','Project Manager')">Use →</span>
+          </div>
+          <div class="demo-row">
+            <span class="demo-role">Engineer</span>
+            <span class="demo-creds">engr@cdcoras.ph / Engr@123</span>
+            <span class="demo-use" onclick="fillDemo('engr@cdcoras.ph','Engr@123','Engineer')">Use →</span>
+          </div>
+          <div class="demo-row">
+            <span class="demo-role">Contractor</span>
+            <span class="demo-creds">contractor@cdcoras.ph / Cont@123</span>
+            <span class="demo-use" onclick="fillDemo('contractor@cdcoras.ph','Cont@123','Contractor')">Use →</span>
+          </div>
+        </div>
+
+        <div id="login-error" class="auth-error">❌ Invalid email or password. Please try again.</div>
+
+        <div class="auth-form-group">
+          <label>Email Address</label>
+          <div class="auth-input-wrap">
+            <span class="input-icon">📧</span>
+            <input type="email" id="login-email" placeholder="you@cdcoras.ph" />
+          </div>
+        </div>
+        <div class="auth-form-group">
+          <label>Password</label>
+          <div class="auth-input-wrap">
+            <span class="input-icon">🔒</span>
+            <input type="password" id="login-pw" placeholder="Enter your password" />
+            <span class="toggle-pw" onclick="togglePw('login-pw',this)">👁️</span>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+          <label style="display:flex;align-items:center;gap:7px;font-size:.82rem;cursor:pointer;">
+            <input type="checkbox" id="remember-me" style="width:auto;"/> Remember me
+          </label>
+          <a class="auth-link" style="font-size:.82rem;" onclick="showPanel('panel-forgot')">Forgot password?</a>
+        </div>
+        <button class="auth-btn auth-btn-primary" onclick="doLogin()">🔐 Sign In</button>
+        <div class="auth-divider">or</div>
+        <button class="auth-btn auth-btn-outline" onclick="showPanel('panel-register')">✏️ Create New Account</button>
+      </div>
+
+      <!-- REGISTER PANEL -->
+      <div id="panel-register" class="auth-panel">
+        <h2>Create Account ✏️</h2>
+        <p class="auth-subtitle">Register to access CDCORAS. All fields are required.</p>
+        <div id="reg-error" class="auth-error"></div>
+        <div id="reg-success" class="auth-success"></div>
+        <div class="auth-form-group">
+          <label>Full Name</label>
+          <div class="auth-input-wrap"><span class="input-icon">👤</span>
+            <input type="text" id="reg-name" placeholder="e.g. Engr. Juan dela Cruz" />
+          </div>
+        </div>
+        <div class="auth-form-group">
+          <label>Email Address</label>
+          <div class="auth-input-wrap"><span class="input-icon">📧</span>
+            <input type="email" id="reg-email" placeholder="you@example.com" />
+          </div>
+        </div>
+        <div class="auth-form-group">
+          <label>Role</label>
+          <div class="role-chips" id="role-chips">
+            <div class="role-chip selected" onclick="selectRole(this)">Engineer</div>
+            <div class="role-chip" onclick="selectRole(this)">Project Manager</div>
+            <div class="role-chip" onclick="selectRole(this)">Contractor</div>
+            <div class="role-chip" onclick="selectRole(this)">Researcher</div>
+          </div>
+        </div>
+        <div class="auth-form-group">
+          <label>Organization / Company</label>
+          <div class="auth-input-wrap"><span class="input-icon">🏢</span>
+            <input type="text" id="reg-org" placeholder="Company or Institution Name" />
+          </div>
+        </div>
+        <div class="auth-form-group">
+          <label>Password</label>
+          <div class="auth-input-wrap"><span class="input-icon">🔒</span>
+            <input type="password" id="reg-pw" placeholder="At least 8 characters" oninput="checkStrength(this)" />
+            <span class="toggle-pw" onclick="togglePw('reg-pw',this)">👁️</span>
+          </div>
+          <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+          <div class="strength-label" id="strength-label" style="color:#94a3b8;">Enter a password</div>
+        </div>
+        <div class="auth-form-group">
+          <label>Confirm Password</label>
+          <div class="auth-input-wrap"><span class="input-icon">🔒</span>
+            <input type="password" id="reg-pw2" placeholder="Re-enter your password" />
+            <span class="toggle-pw" onclick="togglePw('reg-pw2',this)">👁️</span>
+          </div>
+        </div>
+        <button class="auth-btn auth-btn-primary" onclick="doRegister()">✅ Create Account</button>
+        <button class="auth-btn auth-btn-outline" onclick="showPanel('panel-login')">← Back to Sign In</button>
+      </div>
+
+      <!-- FORGOT PASSWORD PANEL -->
+      <div id="panel-forgot" class="auth-panel">
+        <div class="forgot-back" onclick="showPanel('panel-login')">← Back to Sign In</div>
+        <h2>Reset Password 🔑</h2>
+        <p class="auth-subtitle">Enter your registered email. We'll send you a one-time code.</p>
+        <div id="forgot-success" class="auth-success"></div>
+        <div id="forgot-error" class="auth-error"></div>
+        <div id="forgot-step1">
+          <div class="auth-form-group">
+            <label>Email Address</label>
+            <div class="auth-input-wrap"><span class="input-icon">📧</span>
+              <input type="email" id="forgot-email" placeholder="your@email.com" />
+            </div>
+          </div>
+          <button class="auth-btn auth-btn-primary" onclick="sendOTP()">📨 Send Reset Code</button>
+        </div>
+        <div id="forgot-step2" style="display:none;">
+          <p style="font-size:.83rem;color:#64748b;margin-bottom:16px;">Enter the 6-digit code sent to <strong id="otp-email-display"></strong></p>
+          <div class="otp-inputs">
+            <input type="text" maxlength="1" class="otp-digit" oninput="otpMove(this,0)" />
+            <input type="text" maxlength="1" class="otp-digit" oninput="otpMove(this,1)" />
+            <input type="text" maxlength="1" class="otp-digit" oninput="otpMove(this,2)" />
+            <input type="text" maxlength="1" class="otp-digit" oninput="otpMove(this,3)" />
+            <input type="text" maxlength="1" class="otp-digit" oninput="otpMove(this,4)" />
+            <input type="text" maxlength="1" class="otp-digit" oninput="otpMove(this,5)" />
+          </div>
+          <div class="auth-form-group">
+            <label>New Password</label>
+            <div class="auth-input-wrap"><span class="input-icon">🔒</span>
+              <input type="password" id="new-pw" placeholder="New password" />
+              <span class="toggle-pw" onclick="togglePw('new-pw',this)">👁️</span>
+            </div>
+          </div>
+          <button class="auth-btn auth-btn-primary" onclick="doResetPw()">🔄 Reset Password</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<!-- ══════════ END AUTH ══════════ -->
+
+<div id="app-shell">
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <h1>🏗️ CDCORAS</h1>
+    <span>Construction Risk Assessment System</span>
+  </div>
+  <div class="nav-section">Main</div>
+  <div class="nav-item active" onclick="goTo('dashboard', this)"><span class="icon">📊</span> Dashboard</div>
+  <div class="nav-item" onclick="goTo('assess', this)"><span class="icon">🔍</span> Risk Assessment</div>
+  <div class="nav-item" onclick="goTo('projects', this)"><span class="icon">🏠</span> Projects</div>
+  <div class="nav-item" onclick="goTo('suppliers', this)"><span class="icon">🏪</span> Supplier Directory</div>
+  <div class="nav-section">Reports</div>
+  <div class="nav-item" onclick="goTo('reports', this)"><span class="icon">📄</span> Reports & Analytics</div>
+  <div class="nav-item" onclick="goTo('recommendations', this)"><span class="icon">💡</span> Recommendations</div>
+  <div class="nav-section">Admin</div>
+  <div class="nav-item" onclick="goTo('users', this)"><span class="icon">👥</span> User Management</div>
+  <div class="nav-item" onclick="goTo('settings', this)"><span class="icon">⚙️</span> Settings</div>
+  <div class="nav-item" onclick="doLogout()" style="margin-top:4px;"><span class="icon">🚪</span> Sign Out</div>
+  <div class="sidebar-footer">Laguna Province, Region IV-A<br/>© 2025 CDCORAS v1.0</div>
+</aside>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-title" id="page-title">📊 Dashboard Overview</div>
+  <div class="topbar-right">
+    <span class="badge-notif">3</span>
+    <span style="font-size:.82rem;color:var(--muted)">Eng. Juan dela Cruz</span>
+    <div class="avatar">JD</div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+  <div id="toast"></div>
+
+  <!-- ══════════ DASHBOARD ══════════ -->
+  <div id="page-dashboard" class="page active">
+    <p class="page-subtitle">Welcome back! Here's the real-time overview of construction projects in Laguna Province.</p>
+
+    <!-- KPI CARDS -->
+    <div class="grid-4 mb-20">
+      <div class="card">
+        <div class="card-title">Active Projects</div>
+        <div class="card-value">24</div>
+        <div class="card-sub">↑ 3 new this month</div>
+      </div>
+      <div class="card">
+        <div class="card-title">High Risk Projects</div>
+        <div class="card-value risk-high">7</div>
+        <div class="card-sub">Require immediate action</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Avg Delay (days)</div>
+        <div class="card-value" style="color:var(--warning)">18.4</div>
+        <div class="card-sub">↑ +2.1 days vs last month</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Avg Cost Overrun</div>
+        <div class="card-value" style="color:var(--danger)">14.7%</div>
+        <div class="card-sub">Above approved budget</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Risk Distribution -->
+      <div class="card">
+        <div class="card-title">Risk Distribution by Factor</div>
+        <div class="chart-bar-wrap" id="riskChart"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+          <span class="badge badge-high">High Risk</span>
+          <span class="badge badge-mod">Moderate</span>
+          <span class="badge badge-low">Low Risk</span>
+        </div>
+      </div>
+      <!-- Recent Alerts -->
+      <div class="card">
+        <div class="card-title">⚠️ Active Alerts</div>
+        <div class="alert alert-danger mt-12">
+          <span class="alert-icon">🔴</span>
+          <div>
+            <div class="alert-title">Material Cost Escalation – Project SM-Calamba</div>
+            <div class="alert-body">Steel rebar prices increased 18% above baseline. Alternative suppliers identified.</div>
+          </div>
+        </div>
+        <div class="alert alert-warning">
+          <span class="alert-icon">🟠</span>
+          <div>
+            <div class="alert-title">Labor Shortage – Project BF-Biñan Phase 2</div>
+            <div class="alert-body">Only 62% of required workforce on-site. Risk score: 74%. Subcontractors recommended.</div>
+          </div>
+        </div>
+        <div class="alert alert-warning">
+          <span class="alert-icon">🟠</span>
+          <div>
+            <div class="alert-title">Schedule Slippage – Project LPH-SanPablo</div>
+            <div class="alert-body">Schedule variance at 21%. Fast-tracking strategy recommended.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Project Status Table -->
+    <div class="card mt-20">
+      <div class="section-header">
+        <h2>Project Status Overview</h2>
+        <button class="btn btn-primary btn-sm" onclick="goTo('projects', document.querySelector('[onclick*=projects]'))">View All</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Project Name</th><th>Location</th><th>Type</th><th>Progress</th><th>Delay Risk</th><th>Cost Risk</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="fw-bold">SM-Calamba Housing</td><td>Calamba City</td><td>Housing</td>
+            <td><div class="prog-wrap"><div class="prog-bar" style="width:68%;background:var(--primary-light)"></div></div><span class="text-sm text-muted">68%</span></td>
+            <td><span class="badge badge-mod">Moderate</span></td>
+            <td><span class="badge badge-high">High</span></td>
+            <td><span class="badge badge-info">In Progress</span></td>
+          </tr>
+          <tr>
+            <td class="fw-bold">BF-Biñan Phase 2</td><td>Biñan City</td><td>Housing</td>
+            <td><div class="prog-wrap"><div class="prog-bar" style="width:45%;background:var(--warning)"></div></div><span class="text-sm text-muted">45%</span></td>
+            <td><span class="badge badge-high">High</span></td>
+            <td><span class="badge badge-mod">Moderate</span></td>
+            <td><span class="badge badge-info">In Progress</span></td>
+          </tr>
+          <tr>
+            <td class="fw-bold">LPH-SanPablo Road</td><td>San Pablo City</td><td>Infrastructure</td>
+            <td><div class="prog-wrap"><div class="prog-bar" style="width:31%;background:var(--danger)"></div></div><span class="text-sm text-muted">31%</span></td>
+            <td><span class="badge badge-high">High</span></td>
+            <td><span class="badge badge-high">High</span></td>
+            <td><span class="badge badge-high" style="background:#fee2e2">Delayed</span></td>
+          </tr>
+          <tr>
+            <td class="fw-bold">SRR-SantaRosa Bridge</td><td>Santa Rosa</td><td>Infrastructure</td>
+            <td><div class="prog-wrap"><div class="prog-bar" style="width:82%;background:var(--success)"></div></div><span class="text-sm text-muted">82%</span></td>
+            <td><span class="badge badge-low">Low</span></td>
+            <td><span class="badge badge-low">Low</span></td>
+            <td><span class="badge badge-low" style="background:#dcfce7">On Track</span></td>
+          </tr>
+          <tr>
+            <td class="fw-bold">CLPH-Cabuyao Drainage</td><td>Cabuyao</td><td>Infrastructure</td>
+            <td><div class="prog-wrap"><div class="prog-bar" style="width:57%;background:var(--primary-light)"></div></div><span class="text-sm text-muted">57%</span></td>
+            <td><span class="badge badge-mod">Moderate</span></td>
+            <td><span class="badge badge-low">Low</span></td>
+            <td><span class="badge badge-info">In Progress</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══════════ RISK ASSESSMENT ══════════ -->
+  <div id="page-assess" class="page">
+    <p class="page-subtitle">Input project data below. The system will automatically compute risk scores and generate recommendations.</p>
+
+    <!-- Step indicator -->
+    <div class="steps">
+      <div class="step active" id="step1-tab">1. Project Info</div>
+      <div class="step" id="step2-tab">2. Schedule & Budget</div>
+      <div class="step" id="step3-tab">3. Resources</div>
+      <div class="step" id="step4-tab">4. Risk Results</div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div id="step1" class="card">
+      <h2 style="margin-bottom:18px;color:var(--primary);font-size:1rem;">📋 Project Information</h2>
+      <div class="grid-2">
+        <div class="form-group"><label>Project Name</label><input type="text" id="pname" placeholder="e.g. SM-Calamba Housing Phase 3" /></div>
+        <div class="form-group"><label>Project Location</label>
+          <select id="ploc">
+            <option>Calamba City</option><option>Biñan City</option><option>Santa Rosa City</option>
+            <option>San Pablo City</option><option>Cabuyao City</option><option>Los Baños</option>
+            <option>San Pedro City</option><option>Sta. Cruz</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Project Type</label>
+          <select id="ptype">
+            <option>Residential Housing</option><option>Road / Highway</option><option>Bridge</option>
+            <option>Drainage / Flood Control</option><option>Public Building</option><option>Commercial Complex</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Contractor</label><input type="text" id="pcontractor" placeholder="Contractor / Company Name" /></div>
+        <div class="form-group"><label>Project Start Date</label><input type="date" id="pstart" /></div>
+        <div class="form-group"><label>Target Completion Date</label><input type="date" id="pend" /></div>
+        <div class="form-group"><label>Total Approved Budget (₱)</label><input type="number" id="pbudget" placeholder="e.g. 5000000" /></div>
+        <div class="form-group"><label>Project Manager</label><input type="text" id="pmanager" placeholder="Name of Project Manager" /></div>
+      </div>
+      <div class="flex" style="justify-content:flex-end;margin-top:6px;">
+        <button class="btn btn-primary" onclick="nextStep(2)">Next: Schedule & Budget →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div id="step2" class="card" style="display:none;">
+      <h2 style="margin-bottom:18px;color:var(--primary);font-size:1rem;">📅 Schedule & Budget Status</h2>
+      <div class="grid-2">
+        <div class="form-group"><label>Planned Completion (%)</label><input type="number" id="s_planned" min="0" max="100" placeholder="e.g. 60" /></div>
+        <div class="form-group"><label>Actual Completion (%)</label><input type="number" id="s_actual" min="0" max="100" placeholder="e.g. 45" /></div>
+        <div class="form-group"><label>Budget Utilized (%)</label><input type="number" id="s_budget_used" min="0" max="150" placeholder="e.g. 72" /></div>
+        <div class="form-group"><label>No. of Delays Encountered</label><input type="number" id="s_delays" min="0" placeholder="e.g. 3" /></div>
+        <div class="form-group"><label>Design Changes / Scope Changes</label>
+          <select id="s_scope"><option value="0">None</option><option value="1">Minor (1-2 changes)</option><option value="2">Moderate (3-5 changes)</option><option value="3">Major (6+ changes)</option></select>
+        </div>
+        <div class="form-group"><label>Permit/Regulatory Issues</label>
+          <select id="s_permit"><option value="0">None</option><option value="1">Minor delays</option><option value="2">Significant delays</option></select>
+        </div>
+        <div class="form-group"><label>Material Cost Variance (%)</label><input type="number" id="s_matcost" placeholder="e.g. 15 (use negative for savings)" /></div>
+        <div class="form-group"><label>Weather-Related Delays (days)</label><input type="number" id="s_weather" min="0" placeholder="e.g. 5" /></div>
+      </div>
+      <div class="flex gap-12" style="justify-content:space-between;margin-top:6px;">
+        <button class="btn btn-outline" onclick="nextStep(1)">← Back</button>
+        <button class="btn btn-primary" onclick="nextStep(3)">Next: Resources →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div id="step3" class="card" style="display:none;">
+      <h2 style="margin-bottom:18px;color:var(--primary);font-size:1rem;">👷 Resource Availability</h2>
+      <div class="grid-2">
+        <div class="form-group"><label>Required Workforce (workers/day)</label><input type="number" id="r_req" placeholder="e.g. 80" /></div>
+        <div class="form-group"><label>Available Workforce (workers/day)</label><input type="number" id="r_avail" placeholder="e.g. 55" /></div>
+        <div class="form-group"><label>Equipment Availability (%)</label><input type="number" id="r_equip" min="0" max="100" placeholder="e.g. 75" /></div>
+        <div class="form-group"><label>Material Delivery Status</label>
+          <select id="r_matdel"><option value="0">On time</option><option value="1">Minor delays (1-5 days)</option><option value="2">Moderate delays (6-14 days)</option><option value="3">Major delays (15+ days)</option></select>
+        </div>
+        <div class="form-group"><label>Subcontractor Performance</label>
+          <select id="r_sub"><option value="0">Excellent</option><option value="1">Satisfactory</option><option value="2">Below standard</option><option value="3">Non-performing</option></select>
+        </div>
+        <div class="form-group"><label>Cash Flow Status</label>
+          <select id="r_cash"><option value="0">Good (payments on time)</option><option value="1">Delayed payments (1-30 days)</option><option value="2">Severely delayed (30+ days)</option></select>
+        </div>
+      </div>
+      <div class="flex gap-12" style="justify-content:space-between;margin-top:6px;">
+        <button class="btn btn-outline" onclick="nextStep(2)">← Back</button>
+        <button class="btn btn-accent" onclick="computeRisk()">🔍 Compute Risk Score</button>
+      </div>
+    </div>
+
+    <!-- RESULT PANEL (step 4) -->
+    <div id="result-panel">
+      <div class="card">
+        <div class="steps" style="margin-bottom:0;">
+          <div class="step done">1. Project Info ✓</div>
+          <div class="step done">2. Schedule & Budget ✓</div>
+          <div class="step done">3. Resources ✓</div>
+          <div class="step active">4. Risk Results</div>
+        </div>
+      </div>
+      <div class="grid-3 mt-20">
+        <div class="card risk-meter" id="rm-schedule">
+          <div class="card-title">Schedule Delay Risk</div>
+          <div class="risk-circle" id="rc-schedule" style="border-color:#e2e8f0;"></div>
+          <div id="rl-schedule" class="text-sm text-muted"></div>
+        </div>
+        <div class="card risk-meter" id="rm-cost">
+          <div class="card-title">Cost Overrun Risk</div>
+          <div class="risk-circle" id="rc-cost" style="border-color:#e2e8f0;"></div>
+          <div id="rl-cost" class="text-sm text-muted"></div>
+        </div>
+        <div class="card risk-meter">
+          <div class="card-title">Overall Project Risk</div>
+          <div class="risk-circle" id="rc-overall" style="border-color:#e2e8f0;"></div>
+          <div id="rl-overall" class="text-sm text-muted"></div>
+        </div>
+      </div>
+      <!-- Recommendations -->
+      <div class="card mt-20">
+        <div class="section-header"><h2>💡 System-Generated Recommendations</h2></div>
+        <div id="rec-list"></div>
+      </div>
+      <!-- Supplier Table (conditionally shown) -->
+      <div class="card mt-20" id="supplier-rec" style="display:none;">
+        <div class="section-header"><h2>🏪 Alternative Supplier Recommendations</h2><span class="badge badge-info">Auto-generated</span></div>
+        <table>
+          <thead><tr><th>Supplier Name</th><th>Location</th><th>Material</th><th>Current Price/Unit</th><th>vs. Baseline</th><th>Lead Time</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td>LagunaSteel Corp.</td><td>Calamba</td><td>Steel Rebar (12mm)</td><td>₱42.50/kg</td><td class="price-down">-8% ↓</td><td>3 days</td><td><button class="btn btn-outline" style="padding:5px 12px;font-size:.75rem;" onclick="toast('Inquiry sent to LagunaSteel Corp!')">Contact</button></td></tr>
+            <tr><td>Metro Builders Supply</td><td>Biñan</td><td>Steel Rebar (12mm)</td><td>₱43.80/kg</td><td class="price-down">-5% ↓</td><td>2 days</td><td><button class="btn btn-outline" style="padding:5px 12px;font-size:.75rem;" onclick="toast('Inquiry sent to Metro Builders Supply!')">Contact</button></td></tr>
+            <tr><td>Southern Cebu Steel</td><td>Santa Rosa</td><td>Steel Rebar (12mm)</td><td>₱41.00/kg</td><td class="price-down">-11% ↓</td><td>5 days</td><td><button class="btn btn-outline" style="padding:5px 12px;font-size:.75rem;" onclick="toast('Inquiry sent to Southern Cebu Steel!')">Contact</button></td></tr>
+            <tr><td>Laguna Cement Depot</td><td>San Pablo</td><td>Portland Cement</td><td>₱235/bag</td><td class="price-down">-6% ↓</td><td>1 day</td><td><button class="btn btn-outline" style="padding:5px 12px;font-size:.75rem;" onclick="toast('Inquiry sent to Laguna Cement Depot!')">Contact</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- Workforce (conditionally shown) -->
+      <div class="card mt-20" id="workforce-rec" style="display:none;">
+        <div class="section-header"><h2>👷 Workforce Allocation Strategies</h2></div>
+        <div class="rec-card rec-mod">
+          <div class="rec-title">🔄 Redistribute Existing Workforce</div>
+          <div class="rec-body">Re-assign workers from low-priority tasks to critical path activities. Consider overtime pay for key skilled workers to accelerate delayed milestones.</div>
+        </div>
+        <div class="rec-card rec-mod">
+          <div class="rec-title">🤝 Engage Subcontractors</div>
+          <div class="rec-body">Recommended subcontractors available in Laguna Province: <strong>JAMA Construction Services (Biñan)</strong>, <strong>TrustBuild Inc. (Santa Rosa)</strong>, <strong>LB Construction Co. (Los Baños)</strong>. Average mobilization time: 5–7 days.</div>
+        </div>
+        <div class="rec-card rec-low">
+          <div class="rec-title">📋 Workforce Monitoring</div>
+          <div class="rec-body">Implement daily attendance tracking and productivity reports. Set KPI targets per crew to maintain output efficiency of ≥85%.</div>
+        </div>
+      </div>
+
+      <div class="flex gap-12 mt-20">
+        <button class="btn btn-primary" onclick="printReport()">🖨️ Export Report</button>
+        <button class="btn btn-outline" onclick="resetForm()">🔄 New Assessment</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ PROJECTS ══════════ -->
+  <div id="page-projects" class="page">
+    <div class="section-header">
+      <div><p class="page-subtitle" style="margin-bottom:0;">All registered construction projects in Laguna Province.</p></div>
+      <button class="btn btn-primary" onclick="toast('Add Project form would open here.')">+ Add Project</button>
+    </div>
+    <div class="card">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Project Name</th><th>Location</th><th>Type</th><th>Budget (₱)</th><th>Progress</th><th>Delay Risk</th><th>Cost Risk</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="proj-table">
+          <tr><td>1</td><td class="fw-bold">SM-Calamba Housing</td><td>Calamba City</td><td>Housing</td><td>₱18.5M</td><td><div class="prog-wrap"><div class="prog-bar" style="width:68%;background:var(--primary-light)"></div></div>68%</td><td><span class="badge badge-mod">Moderate</span></td><td><span class="badge badge-high">High</span></td><td><span class="badge badge-info">Active</span></td><td><button class="btn btn-outline" style="padding:4px 10px;font-size:.75rem;" onclick="toast('Opening project details...')">View</button></td></tr>
+          <tr><td>2</td><td class="fw-bold">BF-Biñan Phase 2</td><td>Biñan City</td><td>Housing</td><td>₱12.2M</td><td><div class="prog-wrap"><div class="prog-bar" style="width:45%;background:var(--warning)"></div></div>45%</td><td><span class="badge badge-high">High</span></td><td><span class="badge badge-mod">Moderate</span></td><td><span class="badge badge-high" style="background:#fee2e2">Delayed</span></td><td><button class="btn btn-outline" style="padding:4px 10px;font-size:.75rem;" onclick="toast('Opening project details...')">View</button></td></tr>
+          <tr><td>3</td><td class="fw-bold">LPH-SanPablo Road</td><td>San Pablo City</td><td>Infrastructure</td><td>₱35.0M</td><td><div class="prog-wrap"><div class="prog-bar" style="width:31%;background:var(--danger)"></div></div>31%</td><td><span class="badge badge-high">High</span></td><td><span class="badge badge-high">High</span></td><td><span class="badge badge-high" style="background:#fee2e2">Delayed</span></td><td><button class="btn btn-outline" style="padding:4px 10px;font-size:.75rem;" onclick="toast('Opening project details...')">View</button></td></tr>
+          <tr><td>4</td><td class="fw-bold">SRR-SantaRosa Bridge</td><td>Santa Rosa</td><td>Infrastructure</td><td>₱48.7M</td><td><div class="prog-wrap"><div class="prog-bar" style="width:82%;background:var(--success)"></div></div>82%</td><td><span class="badge badge-low">Low</span></td><td><span class="badge badge-low">Low</span></td><td><span class="badge badge-low" style="background:#dcfce7">On Track</span></td><td><button class="btn btn-outline" style="padding:4px 10px;font-size:.75rem;" onclick="toast('Opening project details...')">View</button></td></tr>
+          <tr><td>5</td><td class="fw-bold">CLPH-Cabuyao Drainage</td><td>Cabuyao</td><td>Infrastructure</td><td>₱9.8M</td><td><div class="prog-wrap"><div class="prog-bar" style="width:57%;background:var(--primary-light)"></div></div>57%</td><td><span class="badge badge-mod">Moderate</span></td><td><span class="badge badge-low">Low</span></td><td><span class="badge badge-info">Active</span></td><td><button class="btn btn-outline" style="padding:4px 10px;font-size:.75rem;" onclick="toast('Opening project details...')">View</button></td></tr>
+          <tr><td>6</td><td class="fw-bold">LB-LagunaU Housing</td><td>Los Baños</td><td>Housing</td><td>₱7.4M</td><td><div class="prog-wrap"><div class="prog-bar" style="width:90%;background:var(--success)"></div></div>90%</td><td><span class="badge badge-low">Low</span></td><td><span class="badge badge-low">Low</span></td><td><span class="badge badge-low" style="background:#dcfce7">Near Completion</span></td><td><button class="btn btn-outline" style="padding:4px 10px;font-size:.75rem;" onclick="toast('Opening project details...')">View</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══════════ SUPPLIERS ══════════ -->
+  <div id="page-suppliers" class="page">
+    <p class="page-subtitle">Registered suppliers with current material prices for Laguna Province.</p>
+    <div class="grid-3 mb-20">
+      <div class="card"><div class="card-title">Total Suppliers</div><div class="card-value">42</div></div>
+      <div class="card"><div class="card-title">Avg Price Change</div><div class="card-value risk-high">+12.3%</div><div class="card-sub">vs. last quarter baseline</div></div>
+      <div class="card"><div class="card-title">Materials Tracked</div><div class="card-value">18</div></div>
+    </div>
+    <div class="card">
+      <div class="section-header"><h2>Material Price Directory</h2>
+        <button class="btn btn-outline" onclick="toast('Price data refreshed!')">🔄 Refresh Prices</button>
+      </div>
+      <table>
+        <thead><tr><th>Supplier</th><th>Location</th><th>Material</th><th>Unit</th><th>Price (₱)</th><th>Change</th><th>Last Updated</th><th>Contact</th></tr></thead>
+        <tbody>
+          <tr><td>LagunaSteel Corp.</td><td>Calamba</td><td>Steel Rebar 12mm</td><td>per kg</td><td>₱42.50</td><td class="price-down">-8% ↓</td><td>Apr 22, 2025</td><td><button class="btn btn-outline" style="padding:4px 10px;font-size:.75rem;" onclick="toast('Contact form opened!')">📞</button></td></tr>
+          <tr><td>Metro Builders Supply</td><td>Biñan</td><td>Steel Rebar 12mm</td><td>per kg</td><td>₱43.80</td><td class="price-down">-5% ↓</td><td>Apr 23, 2025</td><td><button class="btn btn-outline" style="padding:4px 10px;font-size:.75rem;" onclick="toast('Contact form opened!')">📞</button></td></tr>
+          <tr><td>Laguna Cement Depot</td><td>San Pablo</td><td>Portland Cement</td><td>per bag</td><td>₱235</td><td class="price-down">-6% ↓</td><td>Apr 21, 2025</td><td><button class="btn btn-outline" style="padding:4px 10px;font-size:.75rem;" onclick="toast('Contact form opened!')">📞</button></td></tr>
+          <tr><td>SouthLuz Gravel & Sand</td><td>Santa Cruz</td><td>Crushed Gravel</td><td>per m³</td><td>₱780</td><td class="price-up">+4% ↑</td><td>Apr 20, 2025</td><td><button class="btn btn-outline" style="padding:4px 10px;font-size:.75rem;" onclick="toast('Contact form opened!')">📞</button></td></tr>
+          <tr><td>Pacific Hardware Depot</td><td>Santa Rosa</td><td>GI Roofing Sheet</td><td>per pc</td><td>₱485</td><td class="price-up">+9% ↑</td><td>Apr 22, 2025</td><td><button class="btn btn-outline" style="padding:4px 10px;font-size:.75rem;" onclick="toast('Contact form opened!')">📞</button></td></tr>
+          <tr><td>LB Construction Supply</td><td>Los Baños</td><td>CHB (4")</td><td>per pc</td><td>₱9.50</td><td class="price-down">-2% ↓</td><td>Apr 23, 2025</td><td><button class="btn btn-outline" style="padding:4px 10px;font-size:.75rem;" onclick="toast('Contact form opened!')">📞</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══════════ REPORTS ══════════ -->
+  <div id="page-reports" class="page">
+    <p class="page-subtitle">Analytics and performance summaries for Laguna Province construction projects.</p>
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab(this,'tab-summary')">Summary</div>
+      <div class="tab" onclick="switchTab(this,'tab-factors')">Top Risk Factors</div>
+      <div class="tab" onclick="switchTab(this,'tab-trend')">Delay Trends</div>
+    </div>
+    <div id="tab-summary" class="tab-panel active">
+      <div class="grid-4 mb-20">
+        <div class="card"><div class="card-title">Total Projects Assessed</div><div class="card-value">24</div></div>
+        <div class="card"><div class="card-title">Completed On-Time</div><div class="card-value" style="color:var(--success)">9</div></div>
+        <div class="card"><div class="card-title">Delayed Projects</div><div class="card-value" style="color:var(--danger)">8</div></div>
+        <div class="card"><div class="card-title">Cost Overrun Rate</div><div class="card-value" style="color:var(--warning)">58.3%</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Delay Risk by Project Type</div>
+        <table>
+          <thead><tr><th>Project Type</th><th>Count</th><th>Avg Delay (days)</th><th>Avg Cost Overrun</th><th>High Risk Count</th></tr></thead>
+          <tbody>
+            <tr><td>Residential Housing</td><td>11</td><td>22.4</td><td>16.2%</td><td>4</td></tr>
+            <tr><td>Road / Highway</td><td>6</td><td>31.7</td><td>21.0%</td><td>3</td></tr>
+            <tr><td>Bridge</td><td>3</td><td>14.0</td><td>9.5%</td><td>0</td></tr>
+            <tr><td>Drainage / Flood Control</td><td>4</td><td>8.5</td><td>5.3%</td><td>0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div id="tab-factors" class="tab-panel">
+      <div class="card">
+        <div class="card-title">Top Factors Contributing to Delays & Cost Overruns (Survey Results)</div>
+        <div style="margin-top:16px;">
+          <div id="factor-bars"></div>
+        </div>
+      </div>
+    </div>
+    <div id="tab-trend" class="tab-panel">
+      <div class="card">
+        <div class="card-title">Monthly Delay & Cost Overrun Trend (2024–2025)</div>
+        <div class="chart-bar-wrap" id="trendChart" style="height:180px;margin-top:12px;"></div>
+        <div style="display:flex;gap:16px;margin-top:14px;font-size:.78rem;">
+          <span style="display:flex;align-items:center;gap:6px;"><span style="width:14px;height:14px;background:var(--primary-light);border-radius:3px;display:inline-block;"></span> Avg Delay (days)</span>
+          <span style="display:flex;align-items:center;gap:6px;"><span style="width:14px;height:14px;background:var(--accent);border-radius:3px;display:inline-block;"></span> Cost Overrun (%)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ RECOMMENDATIONS ══════════ -->
+  <div id="page-recommendations" class="page">
+    <p class="page-subtitle">Active system-generated recommendations across all monitored projects.</p>
+    <div class="rec-card rec-high">
+      <div class="rec-title">🔴 HIGH RISK – Material Cost Escalation (SM-Calamba Housing)</div>
+      <div class="rec-body">Steel prices have exceeded 15% above baseline. Recommend immediate engagement with alternative suppliers. <strong>LagunaSteel Corp.</strong> and <strong>Southern Cebu Steel</strong> offer competitive pricing. Consider bulk purchasing agreements to lock in current prices.</div>
+    </div>
+    <div class="rec-card rec-high">
+      <div class="rec-title">🔴 HIGH RISK – Schedule Slippage (LPH-SanPablo Road)</div>
+      <div class="rec-body">Schedule variance is at 21%. Recommend implementing <strong>fast-tracking strategy</strong> — performing critical path activities in parallel. Consider adding a second shift crew. Evaluate subcontracting finishing works to TrustBuild Inc.</div>
+    </div>
+    <div class="rec-card rec-mod">
+      <div class="rec-title">🟠 MODERATE – Labor Shortage (BF-Biñan Phase 2)</div>
+      <div class="rec-body">Workforce availability at 62% of requirement. Recommend engaging JAMA Construction Services for supplemental labor. Implement daily productivity tracking and incentivize attendance compliance.</div>
+    </div>
+    <div class="rec-card rec-mod">
+      <div class="rec-title">🟠 MODERATE – Cash Flow Delay (BF-Biñan Phase 2)</div>
+      <div class="rec-body">Payments to subcontractors delayed by 22 days. This increases abandonment risk. Recommend releasing partial payment billing or arranging bridge financing with the LGU.</div>
+    </div>
+    <div class="rec-card rec-low">
+      <div class="rec-title">🟢 LOW RISK – Equipment Utilization (CLPH-Cabuyao Drainage)</div>
+      <div class="rec-body">Equipment utilization at 78%. Monitor closely. Preventive maintenance schedule recommended to avoid breakdowns during critical phases.</div>
+    </div>
+  </div>
+
+  <!-- ══════════ USERS ══════════ -->
+  <div id="page-users" class="page">
+    <p class="page-subtitle">Manage system users and role-based access.</p>
+    <div class="card">
+      <div class="section-header"><h2>System Users</h2><button class="btn btn-primary" onclick="toast('Add User form opened!')">+ Add User</button></div>
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Last Login</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td>Eng. Juan dela Cruz</td><td>juan@cdcoras.ph</td><td><span class="badge badge-info">Admin</span></td><td><span class="badge badge-low" style="background:#dcfce7">Active</span></td><td>Today, 8:14 AM</td><td><button class="btn btn-outline" style="padding:4px 10px;font-size:.75rem;" onclick="toast('Edit user opened!')">Edit</button></td></tr>
+          <tr><td>Arch. Maria Santos</td><td>maria@cdcoras.ph</td><td><span class="badge badge-neutral">Project Manager</span></td><td><span class="badge badge-low" style="background:#dcfce7">Active</span></td><td>Today, 9:30 AM</td><td><button class="btn btn-outline" style="padding:4px 10px;font-size:.75rem;" onclick="toast('Edit user opened!')">Edit</button></td></tr>
+          <tr><td>Eng. Roberto Villanueva</td><td>roberto@cdcoras.ph</td><td><span class="badge badge-neutral">Engineer</span></td><td><span class="badge badge-low" style="background:#dcfce7">Active</span></td><td>Apr 22, 2025</td><td><button class="btn btn-outline" style="padding:4px 10px;font-size:.75rem;" onclick="toast('Edit user opened!')">Edit</button></td></tr>
+          <tr><td>Mr. Carlos Reyes</td><td>carlos@cdcoras.ph</td><td><span class="badge badge-neutral">Contractor</span></td><td><span class="badge badge-mod" style="background:#ffedd5;color:#c2410c;">Pending</span></td><td>Never</td><td><button class="btn btn-outline" style="padding:4px 10px;font-size:.75rem;" onclick="toast('Edit user opened!')">Edit</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══════════ SETTINGS ══════════ -->
+  <div id="page-settings" class="page">
+    <p class="page-subtitle">Configure system parameters and risk thresholds.</p>
+    <div class="grid-2">
+      <div class="card">
+        <h2 style="margin-bottom:16px;font-size:1rem;color:var(--primary);">⚙️ Risk Threshold Settings</h2>
+        <div class="form-group"><label>High Risk Threshold (%)</label><input type="number" value="67" /></div>
+        <div class="form-group"><label>Moderate Risk Threshold (%)</label><input type="number" value="34" /></div>
+        <div class="form-group"><label>Alert: Schedule Variance Trigger (%)</label><input type="number" value="15" /></div>
+        <div class="form-group"><label>Alert: Budget Utilization Trigger (%)</label><input type="number" value="90" /></div>
+        <button class="btn btn-primary" onclick="toast('Risk thresholds saved!')">Save Settings</button>
+      </div>
+      <div class="card">
+        <h2 style="margin-bottom:16px;font-size:1rem;color:var(--primary);">🏗️ System Configuration</h2>
+        <div class="form-group"><label>Province / Region</label><input type="text" value="Laguna Province, Region IV-A" /></div>
+        <div class="form-group"><label>Base Year for Pricing</label><input type="number" value="2024" /></div>
+        <div class="form-group"><label>Default Currency</label><select><option>Philippine Peso (₱)</option></select></div>
+        <div class="form-group"><label>Email Notifications</label>
+          <select><option>Enabled – All Risks</option><option>Enabled – High Risk Only</option><option>Disabled</option></select>
+        </div>
+        <button class="btn btn-primary" onclick="toast('System config saved!')">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+</div><!-- end app-shell -->
+
+<script>
+// ── Navigation ──
+const pageTitles = {
+  dashboard:'📊 Dashboard Overview', assess:'🔍 Risk Assessment',
+  projects:'🏠 Projects', suppliers:'🏪 Supplier Directory',
+  reports:'📄 Reports & Analytics', recommendations:'💡 Recommendations',
+  users:'👥 User Management', settings:'⚙️ Settings'
+};
+function goTo(page, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(el) el.classList.add('active');
+  document.getElementById('page-title').textContent = pageTitles[page]||page;
+}
+
+// ── Toast ──
+function toast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.style.display='block';
+  setTimeout(()=>t.style.display='none',2800);
+}
+
+// ── Steps ──
+function nextStep(n) {
+  [1,2,3].forEach(i=>{
+    const el=document.getElementById('step'+i);
+    if(el) el.style.display = i===n?'block':'none';
+  });
+  [1,2,3,4].forEach(i=>{
+    const tab=document.getElementById('step'+i+'-tab');
+    if(tab){ tab.classList.remove('active','done');
+      if(i<n) tab.classList.add('done');
+      else if(i===n) tab.classList.add('active'); }
+  });
+}
+
+// ── Risk Compute ──
+function computeRisk() {
+  const planned = parseFloat(document.getElementById('s_planned').value)||60;
+  const actual  = parseFloat(document.getElementById('s_actual').value)||45;
+  const budgetUsed = parseFloat(document.getElementById('s_budget_used').value)||70;
+  const scope   = parseInt(document.getElementById('s_scope').value)||0;
+  const permit  = parseInt(document.getElementById('s_permit').value)||0;
+  const matcost = parseFloat(document.getElementById('s_matcost').value)||0;
+  const weather = parseFloat(document.getElementById('s_weather').value)||0;
+  const rReq    = parseFloat(document.getElementById('r_req').value)||80;
+  const rAvail  = parseFloat(document.getElementById('r_avail').value)||60;
+  const rEquip  = parseFloat(document.getElementById('r_equip').value)||75;
+  const matdel  = parseInt(document.getElementById('r_matdel').value)||0;
+  const sub     = parseInt(document.getElementById('r_sub').value)||0;
+  const cash    = parseInt(document.getElementById('r_cash').value)||0;
+
+  const scheduleVar = Math.max(0,(planned - actual)/planned*100);
+  const laborGap    = Math.max(0,(rReq-rAvail)/rReq*100);
+
+  let schedRisk = Math.min(100,
+    scheduleVar*1.2 + scope*8 + permit*10 + weather*1.5 + matdel*8 + laborGap*0.4 + sub*7);
+  let costRisk = Math.min(100,
+    Math.max(0,budgetUsed-75)*2 + Math.max(0,matcost)*1.8 + cash*12 + scope*7 + sub*6 + laborGap*0.3);
+  let overall = Math.round((schedRisk*0.5+costRisk*0.5));
+  schedRisk = Math.round(schedRisk); costRisk = Math.round(costRisk);
+
+  // Show result panel
+  document.getElementById('result-panel').style.display='block';
+  [1,2,3].forEach(i=>{ const e=document.getElementById('step'+i); if(e)e.style.display='none'; });
+  document.querySelectorAll('.step').forEach(s=>{s.classList.remove('active','done');s.classList.add('done');});
+  document.getElementById('step4-tab').classList.remove('done');
+  document.getElementById('step4-tab').classList.add('active');
+
+  setRiskCircle('rc-schedule','rl-schedule', schedRisk);
+  setRiskCircle('rc-cost','rl-cost', costRisk);
+  setRiskCircle('rc-overall','rl-overall', overall);
+
+  buildRecommendations(schedRisk, costRisk, matcost, laborGap, budgetUsed, scheduleVar);
+
+  if(matcost > 10) document.getElementById('supplier-rec').style.display='block';
+  if(laborGap > 20) document.getElementById('workforce-rec').style.display='block';
+
+  document.getElementById('result-panel').scrollIntoView({behavior:'smooth'});
+}
+
+function setRiskCircle(id, lblId, pct) {
+  const el = document.getElementById(id);
+  let cls, color, label;
+  if(pct>=67){ cls='risk-circle-high'; color='var(--danger)'; label='HIGH RISK'; }
+  else if(pct>=34){ cls='risk-circle-mod'; color='var(--warning)'; label='MODERATE RISK'; }
+  else { cls='risk-circle-low'; color='var(--success)'; label='LOW RISK'; }
+  el.className='risk-circle '+cls;
+  el.innerHTML=`<span class="risk-circle-pct" style="color:${color}">${pct}%</span><span class="risk-circle-lbl">${label}</span>`;
+  document.getElementById(lblId).textContent = riskLabel(pct);
+}
+function riskLabel(p){ if(p>=67)return'⚠️ Immediate action required'; if(p>=34)return'🔔 Monitor closely'; return'✅ Risk within acceptable range'; }
+
+function buildRecommendations(sr, cr, matcost, laborGap, budUsed, schedVar) {
+  const list = document.getElementById('rec-list');
+  list.innerHTML='';
+  const recs=[];
+  if(sr>=67) recs.push({lvl:'high',title:'🔴 Critical Schedule Delay Risk Detected',body:'Schedule variance is critically high. Immediately apply fast-tracking — overlap dependent activities on the critical path. Consider adding a second shift or engaging additional subcontractors to compress the timeline.'});
+  else if(sr>=34) recs.push({lvl:'mod',title:'🟠 Moderate Schedule Delay Risk',body:'Schedule is behind plan. Review the construction schedule and re-baseline if necessary. Prioritize critical path activities and improve crew productivity monitoring.'});
+  if(cr>=67) recs.push({lvl:'high',title:'🔴 High Cost Overrun Risk Detected',body:'Budget utilization is critically high relative to project completion. Implement value engineering to reduce costs on non-critical items. Request emergency cost review with the project owner.'});
+  else if(cr>=34) recs.push({lvl:'mod',title:'🟠 Moderate Cost Overrun Risk',body:'Budget is being consumed at a faster rate than planned progress. Review bill of quantities and identify items where cost savings can be achieved without compromising quality.'});
+  if(matcost>10) recs.push({lvl:'high',title:'🔴 Material Cost Escalation Alert',body:`Material costs are ${matcost}% above baseline. Alternative suppliers have been identified below. Consider bulk procurement or long-term supply agreements to hedge against further price increases.`});
+  if(laborGap>20) recs.push({lvl:'mod',title:'🟠 Labor Shortage Detected',body:`Workforce is at ${Math.round(100-laborGap)}% of required capacity. Engage subcontractors and implement productivity incentives. Workforce allocation strategies are displayed below.`});
+  if(budUsed>90) recs.push({lvl:'high',title:'🔴 Budget Threshold Exceeded',body:'Budget utilization has exceeded 90%. Initiate a formal cost audit, freeze non-essential expenditures, and prepare a cost-to-complete report for stakeholder review.'});
+  if(recs.length===0) recs.push({lvl:'low',title:'✅ Project Risk is Within Acceptable Range',body:'No critical risk factors detected. Continue regular monitoring. Maintain current resource levels and schedule adherence to sustain low-risk status.'});
+  recs.forEach(r=>{
+    const d=document.createElement('div');
+    d.className=`rec-card rec-${r.lvl}`;
+    d.innerHTML=`<div class="rec-title">${r.title}</div><div class="rec-body">${r.body}</div>`;
+    list.appendChild(d);
+  });
+}
+
+function resetForm() {
+  document.getElementById('result-panel').style.display='none';
+  document.getElementById('supplier-rec').style.display='none';
+  document.getElementById('workforce-rec').style.display='none';
+  nextStep(1);
+  window.scrollTo(0,0);
+}
+function printReport(){ toast('Generating PDF report... (prototype mode)'); }
+
+// ── Tab switch ──
+function switchTab(el, panelId) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(panelId).classList.add('active');
+}
+
+// ── Charts (pure CSS) ──
+function buildRiskChart() {
+  const data = [
+    {label:'Labor',h:60,color:'var(--danger)'},{label:'Materials',h:85,color:'var(--danger)'},
+    {label:'Schedule',h:72,color:'var(--warning)'},{label:'Budget',h:68,color:'var(--warning)'},
+    {label:'Weather',h:40,color:'var(--primary-light)'},{label:'Equipment',h:35,color:'var(--success)'},
+    {label:'Permits',h:55,color:'var(--warning)'}
+  ];
+  const wrap=document.getElementById('riskChart');
+  if(!wrap)return;
+  wrap.innerHTML='';
+  data.forEach(d=>{
+    const col=document.createElement('div'); col.className='chart-bar-col';
+    const val=document.createElement('div'); val.className='chart-bar-val'; val.style.color=d.color; val.textContent=d.h+'%';
+    const bar=document.createElement('div'); bar.className='chart-bar';
+    bar.style.cssText=`height:${d.h*1.3}px;background:${d.color};`;
+    const lbl=document.createElement('div'); lbl.className='chart-bar-label'; lbl.textContent=d.label;
+    col.append(val,bar,lbl); wrap.appendChild(col);
+  });
+}
+function buildTrendChart(){
+  const data=[
+    {m:'Sep',delay:12,cost:8},{m:'Oct',delay:15,cost:10},{m:'Nov',delay:14,cost:12},
+    {m:'Dec',delay:18,cost:14},{m:'Jan',delay:22,cost:16},{m:'Feb',delay:20,cost:15},
+    {m:'Mar',delay:19,cost:17},{m:'Apr',delay:18,cost:14}
+  ];
+  const wrap=document.getElementById('trendChart'); if(!wrap)return;
+  wrap.innerHTML='';
+  data.forEach(d=>{
+    const col=document.createElement('div'); col.className='chart-bar-col';
+    col.style.flexDirection='column-reverse';
+    const b1=document.createElement('div'); b1.className='chart-bar';
+    b1.style.cssText=`height:${d.delay*4}px;background:var(--primary-light);margin-bottom:2px;`;
+    const b2=document.createElement('div'); b2.className='chart-bar';
+    b2.style.cssText=`height:${d.cost*5}px;background:var(--accent);`;
+    const lbl=document.createElement('div'); lbl.className='chart-bar-label'; lbl.textContent=d.m;
+    col.append(b2,b1,lbl); wrap.appendChild(col);
+  });
+}
+function buildFactorBars(){
+  const data=[
+    {f:'Material Cost Escalation',pct:82,color:'var(--danger)'},
+    {f:'Labor Shortage',pct:76,color:'var(--danger)'},
+    {f:'Scope Changes',pct:71,color:'var(--warning)'},
+    {f:'Cash Flow / Payment Delays',pct:68,color:'var(--warning)'},
+    {f:'Permit & Regulatory Issues',pct:60,color:'var(--warning)'},
+    {f:'Weather Conditions',pct:45,color:'var(--primary-light)'},
+    {f:'Equipment Breakdown',pct:38,color:'var(--primary-light)'},
+    {f:'Poor Site Management',pct:34,color:'var(--muted)'},
+  ];
+  const wrap=document.getElementById('factor-bars'); if(!wrap)return;
+  wrap.innerHTML='';
+  data.forEach(d=>{
+    wrap.innerHTML+=`<div style="margin-bottom:12px;">
+      <div class="flex-between" style="margin-bottom:4px;"><span style="font-size:.83rem;font-weight:600;">${d.f}</span><span style="font-size:.82rem;color:${d.color};font-weight:700;">${d.pct}%</span></div>
+      <div class="prog-wrap"><div class="prog-bar" style="width:${d.pct}%;background:${d.color};"></div></div>
+    </div>`;
+  });
+}
+// ── AUTH LOGIC ──
+const USERS = [
+  {email:'admin@cdcoras.ph',    pw:'Admin@123', name:'Engr. Juan dela Cruz',   role:'Admin'},
+  {email:'pm@cdcoras.ph',       pw:'PM@123',    name:'Arch. Maria Santos',     role:'Project Manager'},
+  {email:'engr@cdcoras.ph',     pw:'Engr@123',  name:'Engr. Roberto Villanueva',role:'Engineer'},
+  {email:'contractor@cdcoras.ph',pw:'Cont@123', name:'Mr. Carlos Reyes',       role:'Contractor'},
+];
+let registeredUsers = [...USERS];
+let currentUser = null;
+
+function showPanel(id){
+  document.querySelectorAll('.auth-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  // clear errors
+  ['login-error','reg-error','reg-success','forgot-error','forgot-success'].forEach(e=>{
+    const el=document.getElementById(e); if(el){el.style.display='none'; el.textContent='';}
+  });
+}
+
+function fillDemo(email, pw, role){
+  document.getElementById('login-email').value = email;
+  document.getElementById('login-pw').value = pw;
+  showError('login-error','',false);
+}
+
+function showError(id, msg, show=true){
+  const el=document.getElementById(id);
+  if(!el) return;
+  el.textContent = msg;
+  el.style.display = show ? 'block' : 'none';
+}
+function showSuccessMsg(id, msg){
+  const el=document.getElementById(id);
+  if(!el) return;
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function togglePw(inputId, btn){
+  const inp = document.getElementById(inputId);
+  if(inp.type==='password'){ inp.type='text'; btn.textContent='🙈'; }
+  else { inp.type='password'; btn.textContent='👁️'; }
+}
+
+function doLogin(){
+  const email = document.getElementById('login-email').value.trim();
+  const pw    = document.getElementById('login-pw').value;
+  const user  = registeredUsers.find(u => u.email===email && u.pw===pw);
+  if(!user){ showError('login-error','❌ Invalid email or password. Please try again.'); return; }
+  currentUser = user;
+  enterApp(user);
+}
+
+function enterApp(user){
+  document.getElementById('auth-screen').style.display='none';
+  const shell = document.getElementById('app-shell');
+  shell.style.display='flex';
+  shell.style.width='100%';
+  // Update topbar user info
+  const initials = user.name.split(' ').filter(w=>/^[A-Z]/.test(w)).slice(0,2).map(w=>w[0]).join('');
+  document.querySelector('.avatar').textContent = initials || 'U';
+  document.querySelector('.topbar-right span').textContent = user.name + ' (' + user.role + ')';
+  buildRiskChart(); buildTrendChart(); buildFactorBars();
+  toast('Welcome back, ' + user.name + '! 👋');
+}
+
+function selectRole(el){
+  document.querySelectorAll('.role-chip').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function checkStrength(inp){
+  const v = inp.value;
+  const fill = document.getElementById('strength-fill');
+  const lbl  = document.getElementById('strength-label');
+  let score = 0;
+  if(v.length>=8) score++;
+  if(/[A-Z]/.test(v)) score++;
+  if(/[0-9]/.test(v)) score++;
+  if(/[^A-Za-z0-9]/.test(v)) score++;
+  const pct  = score*25;
+  const colors = ['#e2e8f0','#ef4444','#f97316','#f59e0b','#16a34a'];
+  const labels = ['','Weak','Fair','Good','Strong'];
+  const lblColors = ['#94a3b8','#ef4444','#f97316','#f59e0b','#16a34a'];
+  fill.style.width = pct+'%';
+  fill.style.background = colors[score];
+  lbl.textContent = score===0?'Enter a password':labels[score];
+  lbl.style.color = lblColors[score];
+}
+
+function doRegister(){
+  const name  = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const org   = document.getElementById('reg-org').value.trim();
+  const pw    = document.getElementById('reg-pw').value;
+  const pw2   = document.getElementById('reg-pw2').value;
+  const role  = document.querySelector('.role-chip.selected')?.textContent || 'Engineer';
+  showError('reg-error','',false); showError('reg-success','',false);
+  if(!name||!email||!org||!pw){ showError('reg-error','⚠️ Please fill in all required fields.'); return; }
+  if(pw.length<8){ showError('reg-error','⚠️ Password must be at least 8 characters.'); return; }
+  if(pw!==pw2){ showError('reg-error','⚠️ Passwords do not match.'); return; }
+  if(registeredUsers.find(u=>u.email===email)){ showError('reg-error','⚠️ This email is already registered.'); return; }
+  registeredUsers.push({email,pw,name,role});
+  showSuccessMsg('reg-success','✅ Account created successfully! Redirecting to login...');
+  setTimeout(()=>{
+    document.getElementById('login-email').value=email;
+    document.getElementById('login-pw').value=pw;
+    showPanel('panel-login');
+  }, 1800);
+}
+
+let otpCode = '';
+function sendOTP(){
+  const email = document.getElementById('forgot-email').value.trim();
+  const user  = registeredUsers.find(u=>u.email===email);
+  if(!user){ showError('forgot-error','⚠️ Email not found in the system.'); return; }
+  otpCode = String(Math.floor(100000+Math.random()*900000));
+  document.getElementById('otp-email-display').textContent = email;
+  document.getElementById('forgot-step1').style.display='none';
+  document.getElementById('forgot-step2').style.display='block';
+  showSuccessMsg('forgot-success', '📨 OTP sent! (Demo code: ' + otpCode + ')');
+}
+function otpMove(el, idx){
+  const digits = document.querySelectorAll('.otp-digit');
+  if(el.value && idx < 5) digits[idx+1].focus();
+}
+function doResetPw(){
+  const entered = Array.from(document.querySelectorAll('.otp-digit')).map(i=>i.value).join('');
+  const email   = document.getElementById('forgot-email').value.trim();
+  const newPw   = document.getElementById('new-pw').value;
+  if(entered !== otpCode){ showError('forgot-error','❌ Incorrect OTP code. Please try again.'); return; }
+  if(newPw.length < 8){ showError('forgot-error','⚠️ New password must be at least 8 characters.'); return; }
+  const user = registeredUsers.find(u=>u.email===email);
+  if(user) user.pw = newPw;
+  showSuccessMsg('forgot-success','✅ Password reset successfully! Redirecting to login...');
+  setTimeout(()=>{
+    document.getElementById('login-email').value = email;
+    document.getElementById('login-pw').value = newPw;
+    document.getElementById('forgot-step1').style.display='block';
+    document.getElementById('forgot-step2').style.display='none';
+    document.querySelectorAll('.otp-digit').forEach(d=>d.value='');
+    showPanel('panel-login');
+  }, 2000);
+}
+
+// Logout
+function doLogout(){
+  currentUser = null;
+  document.getElementById('app-shell').style.display='none';
+  document.getElementById('auth-screen').style.display='flex';
+  document.getElementById('login-pw').value='';
+  showPanel('panel-login');
+  toast('You have been signed out.');
+}
+
+window.addEventListener('load', ()=>{ /* charts built after login */ });
+</script>
+</body>
+</html>
